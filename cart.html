@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOLPH | Shopping Cart</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 35px;
+            background: #080808;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        .container { max-width: 1000px; margin: auto; }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+            padding-bottom: 20px;
+        }
+        h1 { letter-spacing: 3px; }
+        a { color: #b8d8a0; text-decoration: none; }
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid #333;
+        }
+        .cart-item img {
+            width: 100px;
+            height: 90px;
+            object-fit: contain;
+            background: #171717;
+            border-radius: 8px;
+        }
+        .details { flex: 1; }
+        .details h3 { margin: 0 0 10px; }
+        button {
+            padding: 11px 18px;
+            border: 0;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .remove { background: #7c2525; color: white; }
+        .checkout { background: #b8d8a0; color: #111; }
+        .summary {
+            margin-top: 30px;
+            text-align: right;
+        }
+        #message { margin-top: 20px; color: #b8d8a0; }
+        @media(max-width: 600px) {
+            body { padding: 18px; }
+            .cart-item { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>DOLPH CART</h1>
+        <a href="index.html">Continue Shopping</a>
+    </header>
+
+    <h2>Your Shopping Cart</h2>
+    <div id="cart-items">Loading your cart...</div>
+
+    <div class="summary">
+        <h2>Total: $<span id="total">0.00</span></h2>
+        <button class="checkout" id="checkout">Place Order</button>
+    </div>
+
+    <p id="message"></p>
+</div>
+
+<script>
+const cartItems = document.getElementById('cart-items');
+const totalDisplay = document.getElementById('total');
+const message = document.getElementById('message');
+const checkoutButton = document.getElementById('checkout');
+
+async function loadCart() {
+    try {
+        const response = await fetch('api/cart.php', {
+            credentials: 'same-origin'
+        });
+
+        if (response.status === 401) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (!response.ok) throw new Error('Could not load cart.');
+
+        const items = await response.json();
+        cartItems.innerHTML = '';
+        let total = 0;
+
+        if (items.length === 0) {
+            cartItems.innerHTML = '<p>Your cart is empty.</p>';
+            totalDisplay.textContent = '0.00';
+            checkoutButton.disabled = true;
+            return;
+        }
+
+        checkoutButton.disabled = false;
+
+        items.forEach(item => {
+            const price = Number(item.price);
+            const quantity = Number(item.quantity);
+            total += price * quantity;
+
+            const product = document.createElement('div');
+            product.className = 'cart-item';
+
+            const image = document.createElement('img');
+            image.src = item.image || '';
+            image.alt = item.name;
+
+            const details = document.createElement('div');
+            details.className = 'details';
+
+            const name = document.createElement('h3');
+            name.textContent = item.name;
+
+            const priceText = document.createElement('p');
+            priceText.textContent = '$' + price.toFixed(2);
+
+            const quantityText = document.createElement('p');
+            quantityText.textContent = 'Quantity: ' + quantity;
+
+            details.append(name, priceText, quantityText);
+
+            const removeButton = document.createElement('button');
+            removeButton.className = 'remove';
+            removeButton.textContent = 'Remove';
+            removeButton.addEventListener('click', () => {
+                removeItem(item.id)
+            });
+
+            product.append(image, details, removeButton);
+            cartItems.appendChild(product);
+        });
+
+        totalDisplay.textContent = total.toFixed(2);
+
+    } catch (error) {
+        cartItems.textContent = error.message;
+    }
+}
+
+async function removeItem(productId) {
+    try {
+        const response = await fetch('api/cart.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+                action: 'remove',
+                product_id: Number(productId)
+            })
+        });
+
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not remove item.');
+
+        message.textContent = 'Product removed from cart.';
+        await loadCart();
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+
+checkoutButton.addEventListener('click', async () => {
+    checkoutButton.disabled = true;
+    message.textContent = 'Processing your order...';
+
+    try {
+        const response = await fetch('api/orders.php', {
+            method: 'POST',
+            credentials: 'same-origin'
+        });
+
+        const result = await response.json();
+
+        if (response.status === 401) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(result.error || 'Order could not be created.');
+        }
+
+        message.textContent =
+            'Order #' + result.order.order_id + ' placed successfully!';
+
+        await loadCart();
+
+    } catch (error) {
+        message.textContent = error.message;
+        checkoutButton.disabled = false;
+    }
+});
+
+loadCart();
+</script>
+</body>
+</html>

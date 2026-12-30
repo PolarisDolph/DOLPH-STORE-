@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DOLPH product details">
+  <title>MacBook Air M4 | DOLPH</title>
+  <link rel="stylesheet" href="product-detail.css">
+</head>
+<body>
+  <header class="detail-topbar">
+    <a class="detail-brand" href="index.html">DOL<span>PH</span></a>
+    <nav class="detail-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="index.html#catalogue">Products</a>
+      <a href="index.html#about">About</a>
+      <a class="detail-cart" href="#" onclick="return false">Cart <span id="cart-count">0</span></a>
+    </nav>
+  </header>
+
+  <div class="breadcrumb"><a href="index.html">Home</a> / <a href="index.html#catalogue">Products</a> / <span>MacBook Air M4</span></div>
+
+  <main>
+    <section class="product-layout">
+      <div class="visual-column">
+        <div class="product-visual">
+          <span class="visual-label">DOLPH PRODUCT / 01</span>
+          <img src="images/laptop.jpeg" alt="MacBook Air M4">
+        </div>
+        <div class="visual-dots" aria-label="Product image position"><span></span><span></span><span></span></div>
+      </div>
+
+      <section class="detail-copy" aria-labelledby="product-title">
+        <p class="new-label">FEATURED PRODUCT</p>
+        <h1 id="product-title">MacBook Air M4</h1>
+        <p class="lead">Power for everything you do. Discover the MacBook Air M4, presented by DOLPH with a clean product view and the essential purchase details.</p>
+        <p class="price-line">$1,099</p>
+        <p class="stock-line">● In Stock</p>
+
+        <p class="option-title">Product information</p>
+        <div class="choice-row">
+          <span class="choice active">MacBook Air M4</span>
+          <span class="choice">Computers</span>
+        </div>
+
+        <div class="quantity-line">
+          <span class="option-title" style="margin:0">Quantity</span>
+          <div class="quantity-picker">
+            <button type="button" id="minus" aria-label="Decrease quantity">−</button>
+            <span id="quantity">1</span>
+            <button type="button" id="plus" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+
+        <button class="add-main" id="add-cart" type="button">Add to cart</button>
+        <p class="buy-note">Your selection will be added to your DOLPH cart.<br>More product information can be added as the catalogue grows.</p>
+
+        <div class="benefits">
+          <div class="benefit"><strong>Secure shopping</strong><span>A simple and clear shopping experience.</span></div>
+          <div class="benefit"><strong>Product support</strong><span>Contact DOLPH for assistance with your order.</span></div>
+        </div>
+      </section>
+    </section>
+
+    <section class="details-section">
+      <h2>About this product<span style="color:#e51b35">.</span></h2>
+      <p>The MacBook Air M4 is listed in the DOLPH computer collection. This page is the product-detail layout: visitors can review the selected item, choose a quantity and add it to their cart. Product specifications, delivery information and additional gallery images can be filled in when the final product information is provided.</p>
+    </section>
+  </main>
+
+  <footer class="detail-footer">
+    <strong>DOL<span>PH</span></strong>
+    <span>TECHNOLOGY. SIMPLICITY. DOLPH.</span>
+    <span>© 2026 DOLPH STORE</span>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="product-detail.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOLPH | Create Account</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #080808;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        .register-box {
+            width: 90%;
+            max-width: 420px;
+            padding: 40px;
+            background: #151515;
+            border-radius: 12px;
+        }
+        h1 { text-align: center; letter-spacing: 5px; }
+        p { text-align: center; color: #aaa; }
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            background: #222;
+            color: white;
+            border: 1px solid #444;
+            border-radius: 6px;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 15px;
+            background: white;
+            color: black;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        #message { margin-top: 15px; font-size: 14px; }
+        a { color: white; }
+    </style>
+</head>
+<body>
+    <div class="register-box">
+        <h1>DOLPH</h1>
+        <p>Create your customer account.</p>
+
+        <form id="registerForm">
+            <input type="text" id="name" placeholder="Full name" required>
+            <input type="email" id="email" placeholder="Email address" required>
+            <input type="password" id="password" placeholder="Password (minimum 8 characters)" minlength="8" required>
+            <button type="submit">CREATE ACCOUNT</button>
+        </form>
+
+        <p id="message"></p>
+        <p>Already have an account? <a href="login.html">Sign in</a></p>
+        <p><a href="index.html">Back to store</a></p>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const message = document.getElementById('message');
+            message.textContent = 'Creating account...';
+
+            try {
+                const response = await fetch('api/register.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        name: document.getElementById('name').value,
+                        email: document.getElementById('email').value,
+                        password: document.getElementById('password').value
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    message.textContent = 'Account created successfully. You can now sign in.';
+                    this.reset();
+                } else {
+                    message.textContent = result.error || 'Registration failed.';
+                }
+            } catch (error) {
+                message.textContent = 'Unable to connect to the server.';
+            }
+        });
+    </script>
+</body>
+</html>
